@@ -4,7 +4,7 @@ import lombok.Getter;
 
 @Getter
 public enum Status {
-    CONCLUIDA("concluída"),
+    FINALIZADA("finalizada"),
     CANCELADA("cancelada"),
     EM_AGUARDO("Em aguardo");
 

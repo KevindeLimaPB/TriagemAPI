@@ -2,6 +2,7 @@ package org.sistema.triagem.Database.Repository;
 
 import org.sistema.triagem.Database.Model.ConsultaEntity;
 import org.sistema.triagem.Database.Model.MedicoEntity;
+import org.sistema.triagem.Database.Model.PacienteEntity;
 import org.sistema.triagem.Enums.Status;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -9,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public interface ConsultaRepository extends JpaRepository<ConsultaEntity, Integer> {
     @Query("SELECT COUNT(c) > 0 FROM ConsultaEntity c " +
@@ -20,4 +22,26 @@ public interface ConsultaRepository extends JpaRepository<ConsultaEntity, Intege
     @Query("SELECT c FROM ConsultaEntity c " +
             "WHERE REPLACE(REPLACE(c.paciente.usuario.cpf, '.', ''), '-', '') = :cpf")
     List<ConsultaEntity> findByPacienteUsuarioCpf(@Param("cpf") String cpf);
+
+    @Query("SELECT COUNT(DISTINCT c.paciente.id) FROM ConsultaEntity c " +
+            "WHERE c.medico.funcionario.matricula = :matricula AND c.status <> :cancelada")
+    long contarPacientesVinculados(@Param("matricula") String matricula,
+                                   @Param("cancelada") Status cancelada);
+
+    @Query("SELECT COUNT(c) FROM ConsultaEntity c " +
+            "WHERE c.medico.funcionario.matricula = :matricula AND c.status = :status")
+    long contarPorStatus(@Param("matricula") String matricula,
+                         @Param("status") Status status);
+
+    @Query("SELECT DISTINCT c.paciente FROM ConsultaEntity c " +
+            "WHERE c.medico.funcionario.matricula = :matricula AND c.status <> :cancelada " +
+            "AND REPLACE(REPLACE(c.paciente.usuario.cpf, '.', ''), '-', '') = :cpfPaciente")
+    Optional<PacienteEntity> buscarPacienteVinculado(@Param("matricula") String matricula,
+                                                     @Param("cpfPaciente") String cpfPaciente,
+                                                     @Param("cancelada") Status cancelada);
+
+    @Query("SELECT COUNT(c) FROM ConsultaEntity c " +
+            "WHERE c.medico.funcionario.matricula = :matricula AND c.paciente.id = :pacienteId")
+    long contarConsultasDoPaciente(@Param("matricula") String matricula,
+                                   @Param("pacienteId") Integer pacienteId);
 }
