@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import org.springframework.data.domain.Pageable;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -44,4 +45,13 @@ public interface ConsultaRepository extends JpaRepository<ConsultaEntity, Intege
             "WHERE c.medico.funcionario.matricula = :matricula AND c.paciente.id = :pacienteId")
     long contarConsultasDoPaciente(@Param("matricula") String matricula,
                                    @Param("pacienteId") Integer pacienteId);
+
+    @Query("SELECT c FROM ConsultaEntity c " +
+            "WHERE c.medico.funcionario.matricula = :matricula " +
+            "AND c.status = :status AND c.dia_hora >= :aPartirDe " +
+            "ORDER BY c.dia_hora ASC, c.id ASC")
+    List<ConsultaEntity> buscarProximas(@Param("matricula") String matricula,
+                                        @Param("status") Status status,
+                                        @Param("aPartirDe") LocalDateTime aPartirDe,
+                                        Pageable pageable);
 }

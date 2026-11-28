@@ -6,8 +6,17 @@ import org.sistema.triagem.Database.Repository.ConsultaRepository;
 import org.sistema.triagem.Enums.Status;
 import org.sistema.triagem.Exception.NotFoundException;
 import org.sistema.triagem.dto.Records.PacienteVinculadoDTO;
+import org.sistema.triagem.dto.Records.ProximaConsultaDTO;
 import org.sistema.triagem.dto.Records.ResumoMedicoDTO;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class MedicoPainelService {
@@ -35,6 +44,17 @@ public class MedicoPainelService {
                 paciente.getUsuario().getCpf(),
                 total
         );
+    }
+    @Transactional(readOnly = true)
+    public List<ProximaConsultaDTO> proximasConsultas(String matricula) {
+        // Começo do dia no fuso do Brasil, para a consulta de hoje continuar aparecendo
+        LocalDateTime inicioDoDia = LocalDate.now(ZoneId.of("America/Sao_Paulo")).atStartOfDay();
+
+        return consultaRepository
+                .buscarProximas(matricula, Status.EM_AGUARDO, inicioDoDia, PageRequest.of(0, 2))
+                .stream()
+                .map(ProximaConsultaDTO::from)
+                .toList();
     }
 
     private String somenteDigitos(String valor) {
