@@ -2,6 +2,7 @@ package org.sistema.triagem.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -30,6 +31,9 @@ public class ConsultaDTO {
 
     @NotBlank(message = "O CPF do paciente é obrigatório.")
     private String pacienteCpf;
+
+    @Size(max = 1000, message = "O motivo pode ter no máximo 1000 caracteres.")
+    private String motivo;
 
     @NotNull(message = "A data e hora da consulta são obrigatórias.")
     private LocalDateTime data_hora;

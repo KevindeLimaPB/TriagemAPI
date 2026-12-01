@@ -1,5 +1,6 @@
 package org.sistema.triagem.Database.Model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
@@ -45,5 +46,17 @@ public class ConsultaEntity {
     @JoinColumn(name = "paciente")
     private PacienteEntity paciente;
 
+
+    // Motivo escrito pelo paciente ao agendar
+    @Column(length = 1000)
+    private String motivo;
+
+    // Laudo do médico. Fica fora do JSON da consulta: o paciente só vê pelo /laudos/meus
+    @JsonIgnore
+    @Column(columnDefinition = "TEXT")
+    private String laudo;
+
+    @Column(name = "laudo_finalizado_em")
+    private LocalDateTime laudoFinalizadoEm;
 
 }

@@ -14,10 +14,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Service
 @RequiredArgsConstructor
 public class ConsultaService {
+
+    private static final ZoneId FUSO = ZoneId.of("America/Sao_Paulo");
 
     private final ConsultaRepository consultaRepository;
     private final MedicoRepository medicoRepository;
@@ -29,7 +32,7 @@ public class ConsultaService {
         PacienteEntity paciente = buscarPaciente(dto.getPacienteCpf());
         MedicoEntity medico = buscarMedico(dto.getMedico());
 
-        if (dto.getData_hora().isBefore(LocalDateTime.now())) {
+        if (dto.getData_hora().isBefore(LocalDateTime.now(FUSO))) {
             throw new IllegalArgumentException("A data da consulta deve estar no futuro.");
         }
 
@@ -43,6 +46,7 @@ public class ConsultaService {
                 .planosSaude(dto.getPlanosSaude())
                 .especialidade(dto.getEspecialidadeConsulta())
                 .dia_hora(dto.getData_hora())
+                .motivo(dto.getMotivo())
                 .status(dto.getStatus() != null ? dto.getStatus() : Status.EM_AGUARDO)
                 .build();
 
@@ -54,21 +58,12 @@ public class ConsultaService {
         ConsultaEntity consulta = consultaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Consulta não encontrada com o ID: " + id));
 
+        if (consulta.getStatus() == Status.FINALIZADA) {
+            throw new IllegalStateException("Não é possível cancelar uma consulta já concluída.");
+        }
+
         consulta.setStatus(Status.CANCELADA);
         consultaRepository.save(consulta);
-    }
-
-
-    private PacienteEntity buscarPaciente(String cpf) throws NotFoundException {
-        String cpfLimpo = cpf == null ? "" : cpf.replaceAll("\\D", "");
-        return pacienteRepository.findByUsuarioCpf(cpfLimpo)
-                .orElseThrow(() -> new NotFoundException("Paciente não encontrado para o CPF informado."));
-    }
-
-    private MedicoEntity buscarMedico(String identificador) throws NotFoundException {
-        return medicoRepository.findByCrm(identificador)
-                .or(() -> medicoRepository.findByNome(identificador))
-                .orElseThrow(() -> new NotFoundException("Médico não encontrado: " + identificador));
     }
 
     @Transactional
@@ -80,11 +75,27 @@ public class ConsultaService {
             throw new IllegalStateException("Não é possível reagendar uma consulta cancelada.");
         }
 
-        if (novaDataHora.isBefore(LocalDateTime.now())) {
+        if (consulta.getStatus() == Status.FINALIZADA) {
+            throw new IllegalStateException("Não é possível reagendar uma consulta já concluída.");
+        }
+
+        if (novaDataHora.isBefore(LocalDateTime.now(FUSO))) {
             throw new IllegalArgumentException("A nova data da consulta deve estar no futuro.");
         }
 
         consulta.setDia_hora(novaDataHora);
         return consultaRepository.save(consulta);
+    }
+
+    private PacienteEntity buscarPaciente(String cpf) throws NotFoundException {
+        String cpfLimpo = cpf == null ? "" : cpf.replaceAll("\\D", "");
+        return pacienteRepository.findByUsuarioCpf(cpfLimpo)
+                .orElseThrow(() -> new NotFoundException("Paciente não encontrado para o CPF informado."));
+    }
+
+    private MedicoEntity buscarMedico(String identificador) throws NotFoundException {
+        return medicoRepository.findByCrm(identificador)
+                .or(() -> medicoRepository.findByNome(identificador))
+                .orElseThrow(() -> new NotFoundException("Médico não encontrado: " + identificador));
     }
 }
