@@ -57,4 +57,9 @@ public interface ConsultaRepository extends JpaRepository<ConsultaEntity, Intege
 
     @Query("SELECT c FROM ConsultaEntity c JOIN c.medico m JOIN m.funcionario f WHERE c.id = :id AND f.matricula = :matricula")
     Optional<ConsultaEntity> buscarDoMedico(@Param("id") Integer id, @Param("matricula") String matricula);
+
+    @Query("SELECT c FROM ConsultaEntity c JOIN c.medico m JOIN m.funcionario f JOIN c.paciente p " +
+            "WHERE f.matricula = :matricula AND p.cpf = :cpf AND c.status = 'FINALIZADA' " +
+            "ORDER BY c.dia_hora DESC")
+    List<ConsultaEntity> buscarUltimoAtendimento(@Param("matricula") String matricula, @Param("cpf") String cpf, Pageable pageable);
 }

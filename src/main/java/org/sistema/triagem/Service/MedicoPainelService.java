@@ -1,6 +1,7 @@
 package org.sistema.triagem.Service;
 
 import lombok.RequiredArgsConstructor;
+import org.sistema.triagem.Database.Model.ConsultaEntity;
 import org.sistema.triagem.Database.Model.PacienteEntity;
 import org.sistema.triagem.Database.Repository.ConsultaRepository;
 import org.sistema.triagem.Enums.Status;
@@ -32,19 +33,26 @@ public class MedicoPainelService {
     }
 
     public PacienteVinculadoDTO buscarPaciente(String matricula, String cpfPaciente) throws NotFoundException {
+        String cpfLimpo = somenteDigitos(cpfPaciente);
+
         PacienteEntity paciente = consultaRepository
-                .buscarPacienteVinculado(matricula, somenteDigitos(cpfPaciente), Status.CANCELADA)
+                .buscarPacienteVinculado(matricula, cpfLimpo, Status.CANCELADA)
                 .orElseThrow(() -> new NotFoundException("Paciente não encontrado entre os seus pacientes."));
 
         long total = consultaRepository.contarConsultasDoPaciente(matricula, paciente.getId());
+
+        List<ConsultaEntity> ultimas = consultaRepository.buscarUltimoAtendimento(matricula, cpfLimpo, PageRequest.of(0, 1));
+        LocalDateTime ultimoAtendimento = ultimas.isEmpty() ? null : ultimas.get(0).getDia_hora();
 
         return new PacienteVinculadoDTO(
                 paciente.getId(),
                 paciente.getUsuario().getNome(),
                 paciente.getUsuario().getCpf(),
-                total
+                total,
+                ultimoAtendimento
         );
     }
+
     @Transactional(readOnly = true)
     public List<ProximaConsultaDTO> proximasConsultas(String matricula) {
         // Começo do dia no fuso do Brasil, para a consulta de hoje continuar aparecendo
@@ -60,5 +68,4 @@ public class MedicoPainelService {
     private String somenteDigitos(String valor) {
         return valor == null ? "" : valor.replaceAll("\\D", "");
     }
-
 }
