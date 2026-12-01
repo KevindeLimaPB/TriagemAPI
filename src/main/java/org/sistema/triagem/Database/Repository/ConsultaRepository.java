@@ -89,7 +89,8 @@ public interface ConsultaRepository extends JpaRepository<ConsultaEntity, Intege
     // Busca histórico por nome do paciente ou CPF
     @Query("SELECT c FROM ConsultaEntity c JOIN c.medico m JOIN m.funcionario f JOIN c.paciente p JOIN p.usuario u " +
             "WHERE f.matricula = :matricula AND c.status = 'FINALIZADA' " +
-            "AND (LOWER(u.nome) LIKE LOWER(CONCAT('%', :termo, '%')) OR REPLACE(REPLACE(u.cpf, '.', ''), '-', '') LIKE LOWER(CONCAT('%', :termo, '%'))) " +
+            "AND (LOWER(u.nome) LIKE LOWER(CONCAT('%', :termo, '%')) " +
+            "     OR REPLACE(REPLACE(REPLACE(u.cpf, '.', ''), '-', ''), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(REPLACE(REPLACE(:termo, '.', ''), '-', ''), ' ', ''), '%'))) " +
             "ORDER BY c.dia_hora DESC")
     List<ConsultaEntity> buscarHistoricoPorTermo(@Param("matricula") String matricula, @Param("termo") String termo);
 }
