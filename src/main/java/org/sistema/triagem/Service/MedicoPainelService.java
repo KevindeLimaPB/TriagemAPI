@@ -41,8 +41,14 @@ public class MedicoPainelService {
 
         long total = consultaRepository.contarConsultasDoPaciente(matricula, paciente.getId());
 
-        List<ConsultaEntity> ultimas = consultaRepository.buscarUltimoAtendimento(matricula, cpfLimpo, PageRequest.of(0, 1));
-        LocalDateTime ultimoAtendimento = ultimas.isEmpty() ? null : ultimas.get(0).getDia_hora();
+        // Pega todas as consultas finalizadas desse paciente com este médico direto pelo ID e pega a primeira da lista ordenada
+        List<ConsultaEntity> todasDoPaciente = consultaRepository.findByPacienteUsuarioCpf(cpfLimpo);
+        LocalDateTime ultimoAtendimento = todasDoPaciente.stream()
+                .filter(c -> c.getStatus() == Status.FINALIZADA && c.getMedico().getFuncionario().getMatricula().equals(matricula))
+                .sorted((c1, c2) -> c2.getDia_hora().compareTo(c1.getDia_hora()))
+                .map(ConsultaEntity::getDia_hora)
+                .findFirst()
+                .orElse(null);
 
         return new PacienteVinculadoDTO(
                 paciente.getId(),
