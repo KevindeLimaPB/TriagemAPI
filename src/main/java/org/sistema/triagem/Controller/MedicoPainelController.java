@@ -3,6 +3,7 @@ package org.sistema.triagem.Controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.sistema.triagem.Database.Model.FuncionarioEntity;
+import org.sistema.triagem.Enums.Status;
 import org.sistema.triagem.Exception.NotFoundException;
 import org.sistema.triagem.Service.AtendimentoService;
 import org.sistema.triagem.Service.MedicoPainelService;
@@ -25,6 +26,13 @@ public class MedicoPainelController {
     @GetMapping("/resumo")
     public ResumoMedicoDTO resumo(Authentication authentication) {
         return medicoPainelService.resumo(matriculaLogada(authentication));
+    }
+
+    @GetMapping("/consultas")
+    public List<ConsultaDetalhadaDTO> listarConsultas(
+            @RequestParam(required = false) Status status,
+            Authentication authentication) {
+        return medicoPainelService.listarConsultasDoMedico(matriculaLogada(authentication), status);
     }
 
     @GetMapping("/pacientes/{cpf}")

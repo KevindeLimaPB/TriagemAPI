@@ -6,6 +6,7 @@ import org.sistema.triagem.Database.Model.PacienteEntity;
 import org.sistema.triagem.Database.Repository.ConsultaRepository;
 import org.sistema.triagem.Enums.Status;
 import org.sistema.triagem.Exception.NotFoundException;
+import org.sistema.triagem.dto.Records.ConsultaDetalhadaDTO;
 import org.sistema.triagem.dto.Records.PacienteVinculadoDTO;
 import org.sistema.triagem.dto.Records.ProximaConsultaDTO;
 import org.sistema.triagem.dto.Records.ResumoMedicoDTO;
@@ -30,6 +31,11 @@ public class MedicoPainelService {
         long realizadas = consultaRepository.contarPorStatus(matricula, Status.FINALIZADA);
 
         return new ResumoMedicoDTO(pacientes, agendadas, realizadas);
+    }
+
+    public List<ConsultaDetalhadaDTO> listarConsultasDoMedico(String matricula, Status status) {
+        List<ConsultaEntity> lista = consultaRepository.buscarTodasDoMedicoPorStatus(matricula, status);
+        return lista.stream().map(ConsultaDetalhadaDTO::from).toList();
     }
 
     public PacienteVinculadoDTO buscarPaciente(String matricula, String cpfPaciente) throws NotFoundException {

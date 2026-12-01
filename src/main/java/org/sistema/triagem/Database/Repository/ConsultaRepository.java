@@ -62,4 +62,11 @@ public interface ConsultaRepository extends JpaRepository<ConsultaEntity, Intege
             "WHERE f.matricula = :matricula AND u.cpf = :cpf AND c.status = 'FINALIZADA' " +
             "ORDER BY c.dia_hora DESC")
     List<ConsultaEntity>buscarUltimoAtendimento(@Param("matricula") String matricula, @Param("cpf") String cpf, Pageable pageable);
+
+    @Query("SELECT c FROM ConsultaEntity c JOIN c.medico m JOIN m.funcionario f " +
+            "WHERE f.matricula = :matricula " +
+            "AND (:status IS NULL OR c.status = :status) " +
+            "ORDER BY c.dia_hora DESC")
+    List<ConsultaEntity> buscarTodasDoMedicoPorStatus(@Param("matricula") String matricula,
+                                                      @Param("status") Status status);
 }
