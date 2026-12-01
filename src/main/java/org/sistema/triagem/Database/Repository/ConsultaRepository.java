@@ -69,4 +69,27 @@ public interface ConsultaRepository extends JpaRepository<ConsultaEntity, Intege
             "ORDER BY c.dia_hora DESC")
     List<ConsultaEntity> buscarTodasDoMedicoPorStatus(@Param("matricula") String matricula,
                                                       @Param("status") Status status);
+
+    // Conta o total de atendimentos finalizados do médico
+    @Query("SELECT COUNT(c) FROM ConsultaEntity c JOIN c.medico m JOIN m.funcionario f " +
+            "WHERE f.matricula = :matricula AND c.status = 'FINALIZADA'")
+    long contarAtendimentosRealizados(@Param("matricula") String matricula);
+
+    // Conta pacientes distintos atendidos
+    @Query("SELECT COUNT(DISTINCT c.paciente.id) FROM ConsultaEntity c JOIN c.medico m JOIN m.funcionario f " +
+            "WHERE f.matricula = :matricula AND c.status = 'FINALIZADA'")
+    long contarPacientesAtendidos(@Param("matricula") String matricula);
+
+    // Conta atendimentos finalizados no mês e ano atuais
+    @Query("SELECT COUNT(c) FROM ConsultaEntity c JOIN c.medico m JOIN m.funcionario f " +
+            "WHERE f.matricula = :matricula AND c.status = 'FINALIZADA' " +
+            "AND YEAR(c.dia_hora) = :ano AND MONTH(c.dia_hora) = :mes")
+    long contarAtendimentosNoMes(@Param("matricula") String matricula, @Param("ano") int ano, @Param("mes") int mes);
+
+    // Busca histórico por nome do paciente ou CPF
+    @Query("SELECT c FROM ConsultaEntity c JOIN c.medico m JOIN m.funcionario f JOIN c.paciente p JOIN p.usuario u " +
+            "WHERE f.matricula = :matricula AND c.status = 'FINALIZADA' " +
+            "AND (LOWER(u.nome) LIKE LOWER(CONCAT('%', :termo, '%')) OR REPLACE(REPLACE(u.cpf, '.', ''), '-', '') LIKE LOWER(CONCAT('%', :termo, '%'))) " +
+            "ORDER BY c.dia_hora DESC")
+    List<ConsultaEntity> buscarHistoricoPorTermo(@Param("matricula") String matricula, @Param("termo") String termo);
 }

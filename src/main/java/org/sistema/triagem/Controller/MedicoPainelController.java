@@ -69,6 +69,18 @@ public class MedicoPainelController {
         return authentication.getName();
     }
 
+    @GetMapping("/historico/resumo")
+    public HistoricoResumoDTO resumoHistorico(Authentication authentication) {
+        return medicoPainelService.resumoHistorico(matriculaLogada(authentication));
+    }
+
+    @GetMapping("/historico")
+    public List<ConsultaDetalhadaDTO> buscarHistorico(
+            @RequestParam(required = false, defaultValue = "") String termo,
+            Authentication authentication) {
+        return medicoPainelService.buscarHistorico(matriculaLogada(authentication), termo);
+    }
+
     @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class})
     public ResponseEntity<Map<String, Object>> tratarRegraDeNegocio(RuntimeException e) {
         return ResponseEntity.badRequest().body(Map.of("response", e.getMessage(), "status", 400));

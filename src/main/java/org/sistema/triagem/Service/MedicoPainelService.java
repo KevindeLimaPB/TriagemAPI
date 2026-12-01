@@ -6,10 +6,7 @@ import org.sistema.triagem.Database.Model.PacienteEntity;
 import org.sistema.triagem.Database.Repository.ConsultaRepository;
 import org.sistema.triagem.Enums.Status;
 import org.sistema.triagem.Exception.NotFoundException;
-import org.sistema.triagem.dto.Records.ConsultaDetalhadaDTO;
-import org.sistema.triagem.dto.Records.PacienteVinculadoDTO;
-import org.sistema.triagem.dto.Records.ProximaConsultaDTO;
-import org.sistema.triagem.dto.Records.ResumoMedicoDTO;
+import org.sistema.triagem.dto.Records.*;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -75,6 +72,22 @@ public class MedicoPainelService {
                 .stream()
                 .map(ProximaConsultaDTO::from)
                 .toList();
+    }
+
+    public HistoricoResumoDTO resumoHistorico(String matricula) {
+        long total = consultaRepository.contarAtendimentosRealizados(matricula);
+        long pacientes = consultaRepository.contarPacientesAtendidos(matricula);
+
+        LocalDate hoje = LocalDate.now(ZoneId.of("America/Sao_Paulo"));
+        long mesAtual = consultaRepository.contarAtendimentosNoMes(matricula, hoje.getYear(), hoje.getMonthValue());
+
+        return new HistoricoResumoDTO(total, pacientes, mesAtual);
+    }
+
+    public List<ConsultaDetalhadaDTO> buscarHistorico(String matricula, String termo) {
+        String termoLimpo = termo == null ? "" : termo.trim();
+        List<ConsultaEntity> lista = consultaRepository.buscarHistoricoPorTermo(matricula, termoLimpo);
+        return lista.stream().map(ConsultaDetalhadaDTO::from).toList();
     }
 
     private String somenteDigitos(String valor) {
