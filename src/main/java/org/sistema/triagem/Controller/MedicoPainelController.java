@@ -1,19 +1,18 @@
 package org.sistema.triagem.Controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.sistema.triagem.Database.Model.FuncionarioEntity;
 import org.sistema.triagem.Exception.NotFoundException;
+import org.sistema.triagem.Service.AtendimentoService;
 import org.sistema.triagem.Service.MedicoPainelService;
-import org.sistema.triagem.dto.Records.PacienteVinculadoDTO;
-import org.sistema.triagem.dto.Records.ProximaConsultaDTO;
-import org.sistema.triagem.dto.Records.ResumoMedicoDTO;
+import org.sistema.triagem.dto.Records.*;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/med/painel")
@@ -21,6 +20,7 @@ import java.util.List;
 public class MedicoPainelController {
 
     private final MedicoPainelService medicoPainelService;
+    private final AtendimentoService atendimentoService;
 
     @GetMapping("/resumo")
     public ResumoMedicoDTO resumo(Authentication authentication) {
@@ -38,11 +38,31 @@ public class MedicoPainelController {
         return medicoPainelService.proximasConsultas(matriculaLogada(authentication));
     }
 
+    @GetMapping("/consultas/{id}")
+    public AtendimentoDTO atendimento(@PathVariable Integer id,
+                                      Authentication authentication) throws NotFoundException {
+        return atendimentoService.buscar(id, matriculaLogada(authentication));
+    }
+
+    @PutMapping("/consultas/{id}/laudo")
+    public AtendimentoDTO salvarLaudo(@PathVariable Integer id,
+                                      @RequestBody @Valid SalvarLaudoDTO dto,
+                                      Authentication authentication) throws NotFoundException {
+        return atendimentoService.salvarLaudo(id, matriculaLogada(authentication), dto);
+    }
 
     private String matriculaLogada(Authentication authentication) {
+        if (authentication == null) {
+            return "";
+        }
         if (authentication.getPrincipal() instanceof FuncionarioEntity funcionario) {
             return funcionario.getMatricula();
         }
         return authentication.getName();
+    }
+
+    @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class})
+    public ResponseEntity<Map<String, Object>> tratarRegraDeNegocio(RuntimeException e) {
+        return ResponseEntity.badRequest().body(Map.of("response", e.getMessage(), "status", 400));
     }
 }

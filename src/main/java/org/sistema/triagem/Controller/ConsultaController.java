@@ -63,6 +63,7 @@ public class ConsultaController {
         ));
     }
 
+
     @ExceptionHandler({IllegalArgumentException.class, IllegalStateException.class})
     public ResponseEntity<Map<String, Object>> tratarRegraDeNegocio(RuntimeException e) {
         return ResponseEntity.badRequest().body(Map.of("response", e.getMessage(), "status", 400));

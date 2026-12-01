@@ -61,6 +61,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.POST, "/med").permitAll()
                         .requestMatchers(HttpMethod.GET, "/med/buscar").permitAll()
                         .requestMatchers(HttpMethod.GET, "/med/perfil").permitAll()
+                        .requestMatchers("/med/painel/**").permitAll()
 
                         .requestMatchers(HttpMethod.GET, "/consulta/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/consulta").permitAll()

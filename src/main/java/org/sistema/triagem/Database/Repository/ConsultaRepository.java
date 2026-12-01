@@ -54,4 +54,7 @@ public interface ConsultaRepository extends JpaRepository<ConsultaEntity, Intege
                                         @Param("status") Status status,
                                         @Param("aPartirDe") LocalDateTime aPartirDe,
                                         Pageable pageable);
+
+    @Query("SELECT c FROM ConsultaEntity c JOIN c.medico m JOIN m.funcionario f WHERE c.id = :id AND f.matricula = :matricula")
+    Optional<ConsultaEntity> buscarDoMedico(@Param("id") Integer id, @Param("matricula") String matricula);
 }
