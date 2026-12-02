@@ -42,8 +42,8 @@ public class PacienteController {
 
     @GetMapping("/laudos")
     public List<LaudoPacienteDTO> listarLaudosPaciente(Authentication authentication) {
-        String cpf = matriculaLogada(authentication); // Ou o método que extrai o CPF/Username do token do paciente
-        List<ConsultaEntity> lista = consultaRepository.buscarTodasFinalizadasParaTeste();
+        String cpf = matriculaLogada(authentication); // Extrai o CPF do paciente logado através do token
+        List<ConsultaEntity> lista = consultaRepository.buscarConsultasFinalizadasPorCpfPaciente(cpf);
         return lista.stream().map(LaudoPacienteDTO::from).toList();
     }
 
