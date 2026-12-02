@@ -93,4 +93,9 @@ public interface ConsultaRepository extends JpaRepository<ConsultaEntity, Intege
             "     OR REPLACE(REPLACE(REPLACE(u.cpf, '.', ''), '-', ''), ' ', '') LIKE LOWER(CONCAT('%', REPLACE(REPLACE(REPLACE(:termo, '.', ''), '-', ''), ' ', ''), '%'))) " +
             "ORDER BY c.dia_hora DESC")
     List<ConsultaEntity> buscarHistoricoPorTermo(@Param("matricula") String matricula, @Param("termo") String termo);
+
+    @Query("SELECT c FROM ConsultaEntity c JOIN c.paciente p JOIN p.usuario u " +
+            "WHERE u.cpf = :cpf AND c.status = 'FINALIZADA' " +
+            "ORDER BY c.dia_hora DESC")
+    List<ConsultaEntity> buscarConsultasFinalizadasPorCpfPaciente(@Param("cpf") String cpf);
 }
