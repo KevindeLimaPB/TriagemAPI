@@ -98,4 +98,7 @@ public interface ConsultaRepository extends JpaRepository<ConsultaEntity, Intege
             "WHERE u.cpf = :cpf AND c.status = 'FINALIZADA' " +
             "ORDER BY c.dia_hora DESC")
     List<ConsultaEntity> buscarConsultasFinalizadasPorCpfPaciente(@Param("cpf") String cpf);
+
+    @Query("SELECT c FROM ConsultaEntity c WHERE c.status = 'FINALIZADA' ORDER BY c.dia_hora DESC")
+    List<ConsultaEntity> buscarTodasFinalizadasParaTeste();
 }
