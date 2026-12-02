@@ -41,10 +41,10 @@ public class PacienteController {
     }
     @GetMapping("/laudos")
     public List<LaudoPacienteDTO> listarLaudosPaciente(Authentication authentication) {
-        List<ConsultaEntity> lista = consultaRepository.buscarTodasFinalizadasParaTeste();
+        String cpf = matriculaLogada(authentication); // Extrai o CPF do token
+        List<ConsultaEntity> lista = consultaRepository.buscarConsultasFinalizadasPorCpfPaciente(cpf);
         return lista.stream().map(LaudoPacienteDTO::from).toList();
     }
-
     private String matriculaLogada(Authentication authentication) {
         if (authentication == null || authentication.getName() == null) {
             throw new RuntimeException("Usuário não autenticado.");
